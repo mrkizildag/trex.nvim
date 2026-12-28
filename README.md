@@ -1,10 +1,18 @@
-# reviewr.nvim
+# trex.nvim
 
-A multiplexer-agnostic Neovim plugin that brings [herdr-reviewr](https://github.com/persiyanov/herdr-reviewr)-style code review to Neovim: open a diff of two branches, comment on lines or ranges, and send the whole review to a running coding agent (Claude Code, Codex, OpenCode, Aider, …), entirely from inside Neovim.
+**T3 Code × Rex code review, in Neovim.** Pick a [T3 Code](https://github.com/pingdotgg/t3code) thread, review its pull requests side by side in Rex, and send your line comments back to the thread, on this machine or a remote one.
+
+1. **Open:** the "Review in Rex" button on a T3 thread, or cmd+shift+r in Rex to pick from the threads of all your machines.
+2. **Review:** the base on the left, the change on the right, every changed file below. `c` comments on a line or a selection.
+3. **Send:** `s` shows the message for a last look, Enter sends it to the thread, and its agent gets to work.
+
+Set it up under [T3 Code threads](#t3-code-threads). It also works without T3: cmd+r reviews the branch of an agent running in a Rex, tmux, WezTerm or Neovim terminal (Claude Code, Codex, OpenCode, Aider, …) and sends the comments to it.
+
+trex.nvim is a fork of [reviewr.nvim](https://github.com/paul-enz/reviewr.nvim) by Paul Enz, which brought [herdr-reviewr](https://github.com/persiyanov/herdr-reviewr)-style review to Neovim. The commands and the Lua module are still named `Reviewr…` and `reviewr`.
 
 ![cmd+r in Claude Code's terminal opens a review of the branch beside it, paired with that agent. `f` moves to auth.lua, `c` on line 23 opens the comment box, `:w` saves the comment, `s` pastes the review into Claude's input (the line, the comment, and a request to act on it), and Enter submits it; Claude starts on the comment.](assets/demo.gif)
 
-![reviewr.nvim reviewing a branch: the base on the left, the change on the right with two line comments above the lines they're about, every changed file listed along the bottom with its added and deleted lines, and the bar above the change naming the view and the comment count.](assets/screenshot.png)
+![trex.nvim reviewing a branch: the base on the left, the change on the right with two line comments above the lines they're about, every changed file listed along the bottom with its added and deleted lines, and the bar above the change naming the view and the comment count.](assets/screenshot.png)
 
 ![Adding a comment. `c` on a line or selection opens a small box over the other pane and marks the commented lines in the gutter. `:w` saves, `<esc>` cancels.](assets/comment.png)
 
@@ -16,6 +24,7 @@ A multiplexer-agnostic Neovim plugin that brings [herdr-reviewr](https://github.
 
 ## Features
 
+- T3 Code threads from every machine with their pull requests; comments go back to the thread, and a pull request without one gets a new thread
 - A review tab of its own: side-by-side native Vim diff (`]c`/`[c`, folds) over a **changed-files panel** along the bottom that shows each file's added and deleted lines, like an octo.nvim review
 - Scopes: uncommitted, staged, branch (everything on the branch, committed or not, against its merge base with the default branch), and **turn**: what changed since the last turn baseline
 - Diffs cover files git tracks: commits, edits to tracked files, and new files once `git add`ed; untracked files are left out
@@ -34,14 +43,14 @@ A multiplexer-agnostic Neovim plugin that brings [herdr-reviewr](https://github.
 
 ## Install
 
-Point your coding agent at this repository and ask it to install reviewr.nvim. [INSTALL.md](INSTALL.md) is written for agents: it adds the plugin to Neovim, installs the agent skill (`skills/reviewr-nvim`) so the agent can open reviews for you and act on the comments, and sets up the Rex key binding when you use Rex.
+Point your coding agent at this repository and ask it to install trex.nvim. [INSTALL.md](INSTALL.md) is written for agents: it adds the plugin to Neovim, installs the agent skill (`skills/reviewr-nvim`) so the agent can open reviews for you and act on the comments, and sets up the Rex key binding when you use Rex.
 
 By hand, with lazy.nvim:
 
 ```lua
 {
-  "paul-enz/reviewr.nvim",
-  cmd = { "ReviewrOpen", "ReviewrScope", "ReviewrComment", "ReviewrTurn", "ReviewrExport", "ReviewrClear" },
+  "mrkizildag/trex.nvim",
+  cmd = { "ReviewrOpen", "ReviewrScope", "ReviewrPR", "ReviewrThreads", "ReviewrComment", "ReviewrTurn", "ReviewrExport", "ReviewrClear" },
   opts = {},
 }
 ```
@@ -63,8 +72,8 @@ Rex loads the module straight from the copy your Neovim plugin manager installed
 do
   local data_home = os.getenv("XDG_DATA_HOME") or os.getenv("HOME") .. "/.local/share"
   -- lazy.nvim; with vim.pack (Neovim 0.12+) use
-  -- data_home .. "/nvim/site/pack/core/opt/reviewr.nvim/rex/reviewr/init.lua"
-  local path = data_home .. "/nvim/lazy/reviewr.nvim/rex/reviewr/init.lua"
+  -- data_home .. "/nvim/site/pack/core/opt/trex.nvim/rex/reviewr/init.lua"
+  local path = data_home .. "/nvim/lazy/trex.nvim/rex/reviewr/init.lua"
   local ok, reviewr = pcall(dofile, path)
   if ok then reviewr.setup() end -- or setup({ key = "ctrl+a>r" }) to pick another key
 end
@@ -92,9 +101,9 @@ Inside Rex the plugin also:
 Load it from Neovim's managed copy, as with Rex, at the end of `~/.tmux.conf`:
 
 ```tmux
-# lazy.nvim; with vim.pack use ~/.local/share/nvim/site/pack/core/opt/reviewr.nvim
-if-shell 'test -f ~/.local/share/nvim/lazy/reviewr.nvim/tmux/reviewr.tmux' \
-  "run-shell '~/.local/share/nvim/lazy/reviewr.nvim/tmux/reviewr.tmux'"
+# lazy.nvim; with vim.pack use ~/.local/share/nvim/site/pack/core/opt/trex.nvim
+if-shell 'test -f ~/.local/share/nvim/lazy/trex.nvim/tmux/reviewr.tmux' \
+  "run-shell '~/.local/share/nvim/lazy/trex.nvim/tmux/reviewr.tmux'"
 ```
 
 Then `tmux source-file ~/.tmux.conf`. Set options before that line to change the defaults: `set -g @reviewr-key R`, `set -g @reviewr-size 60%`, `set -g @reviewr-command "nvim -c 'lua vim.g.reviewr_standalone = true' -c 'ReviewrScope branch'"`, `set -g @reviewr-user-key 9`.
@@ -196,8 +205,10 @@ Each machine needs `t3`, `sqlite3` and `bash`, and the others passwordless ssh. 
 Add an action in **Settings → Projects → Actions** with this command; it opens the thread's pull requests in a Rex session and switches the Rex app to it:
 
 ```sh
-"$HOME/.local/share/nvim/lazy/reviewr.nvim/t3/open.sh"
+"$HOME/.local/share/nvim/lazy/trex.nvim/t3/open.sh" && exit
 ```
+
+T3 runs every action in a terminal; `exit` closes it again once the review is open, and on an error it stays open to show why. Turn on **Stop this action when the thread settles** too: T3 then gives it a terminal of its own, so `exit` can't close one you were using.
 
 For a thread on another machine it runs there: that machine needs this plugin and Rex, and your Rex app must be connected to it. Client actions need Remote Control turned on in the app. `REVIEWR_REX_CLIENT` names the app when several are connected. `script.<id>.run` binds the action to a key.
 

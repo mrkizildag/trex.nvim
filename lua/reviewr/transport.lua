@@ -1,4 +1,4 @@
--- reviewr.nvim transport layer: mux-agnostic delivery of the review.
+-- trex.nvim transport layer: mux-agnostic delivery of the review.
 local config = require("reviewr.config")
 
 local M = {}
