@@ -1,4 +1,4 @@
--- Rex integration for reviewr.nvim: a key that shows a review beside the
+-- Rex integration for trex.nvim: a key that shows a review beside the
 -- focused terminal and hides it again. Pressed in an agent's terminal, the
 -- review is paired with that agent: it tracks that agent's turns and sends
 -- to it.

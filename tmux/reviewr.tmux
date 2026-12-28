@@ -1,5 +1,5 @@
 #!/bin/sh
-# tmux integration for reviewr.nvim: a key that shows a review beside the
+# tmux integration for trex.nvim: a key that shows a review beside the
 # current pane and hides it again. Load it from tmux.conf:
 #   run-shell '<plugin>/tmux/reviewr.tmux'
 #

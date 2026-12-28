@@ -1,11 +1,11 @@
 ---
 name: reviewr-nvim
-description: Open a reviewr.nvim code review in Neovim for the user (a branch, two refs, staged or uncommitted changes) beside the agent's terminal, drive a review that is already open, and act on the review comments the plugin pastes back. Use when the user asks to review, diff or look over changes in Neovim, to "open the reviewer", or to compare branches, and when a message starts with "Code review comments from my editor:".
+description: Open a trex.nvim (reviewr) code review in Neovim for the user (a branch, two refs, staged or uncommitted changes) beside the agent's terminal, drive a review that is already open, and act on the review comments the plugin pastes back. Use when the user asks to review, diff or look over changes in Neovim, to "open the reviewer", or to compare branches, and when a message starts with "Code review comments from my editor:".
 ---
 
-# reviewr.nvim
+# trex.nvim
 
-reviewr.nvim opens a review in a Neovim tab: the base on the left, the change on
+trex.nvim opens a review in a Neovim tab: the base on the left, the change on
 the right, and every changed file in a panel along the bottom. The user comments
 on lines; `s` pastes all comments into a running agent's input as one message.
 You open reviews for the user and act on what comes back. The user does the
@@ -18,7 +18,7 @@ nvim --headless -c 'lua io.stdout:write(tostring(pcall(require, "reviewr")) .. "
 ```
 
 `false` means it isn't installed: offer the install in this repository's
-`INSTALL.md` (https://github.com/paul-enz/reviewr.nvim) instead of improvising.
+`INSTALL.md` (https://github.com/mrkizildag/trex.nvim) instead of improvising.
 
 ## Pick what to review
 

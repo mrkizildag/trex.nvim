@@ -1,4 +1,7 @@
-# reviewr.nvim
+# trex.nvim
+
+A fork of paul-enz/reviewr.nvim, led by the T3 Code and Rex flow. Commands, the
+Lua module, `refs/reviewr/*` and the skill keep the `reviewr` name.
 
 Neovim review tab (base | change | changed-files panel) whose comments go to a
 coding agent; `rex/reviewr/init.lua` is the Rex half (cmd+r). The maintainer
@@ -93,7 +96,7 @@ them.
   `skills/reviewr-nvim/SKILL.md` in step with behaviour. Refresh the README
   screenshots when the UI they show changes.
 - Land every change as: branch, PR, rebase-merge yourself, delete the branch,
-  then `nvim --headless "+Lazy! update reviewr.nvim" +qa` (bumps
+  then `nvim --headless "+Lazy! update trex.nvim" +qa` (bumps
   `~/.config/nvim/lazy-lock.json`) and `rex config reload` if `rex/` changed.
   Open reviews keep old code until reopened.
 - Commits use the configured git identity, end-state messages, no

@@ -1,11 +1,11 @@
-# Installing reviewr.nvim (for coding agents)
+# Installing trex.nvim (for coding agents)
 
-You are a coding agent asked to install reviewr.nvim for your user. Do every
+You are a coding agent asked to install trex.nvim for your user. Do every
 step that applies, check each one, and report what you changed. Ask before
 editing a config the user keeps under version control in a way they might not
 expect, and never overwrite an existing file; add to it.
 
-Repository: https://github.com/paul-enz/reviewr.nvim. Requirements: Neovim 0.10
+Repository: https://github.com/mrkizildag/trex.nvim. Requirements: Neovim 0.10
 or later, and git.
 
 ## 1. Add the plugin to Neovim
@@ -18,15 +18,15 @@ style:
 
 ```lua
 return {
-  "paul-enz/reviewr.nvim",
-  cmd = { "ReviewrOpen", "ReviewrScope", "ReviewrPR", "ReviewrComment", "ReviewrTurn", "ReviewrExport", "ReviewrClear" },
+  "mrkizildag/trex.nvim",
+  cmd = { "ReviewrOpen", "ReviewrScope", "ReviewrPR", "ReviewrThreads", "ReviewrComment", "ReviewrTurn", "ReviewrExport", "ReviewrClear" },
   opts = {},
 }
 ```
 
-Then install it: `nvim --headless "+Lazy! install reviewr.nvim" +qa`.
+Then install it: `nvim --headless "+Lazy! install trex.nvim" +qa`.
 
-With another manager, add `paul-enz/reviewr.nvim` the way that manager expects
+With another manager, add `mrkizildag/trex.nvim` the way that manager expects
 and call `require("reviewr").setup({})` after it loads.
 
 Check: `nvim --headless -c 'lua io.stdout:write(tostring(pcall(require, "reviewr")) .. "\n")' +qa`
@@ -39,7 +39,7 @@ act on the comments that come back. Link it into your own skills directory from
 the installed plugin, so it updates with the plugin:
 
 ```sh
-plugin=$(nvim --headless -c 'lua io.stdout:write(vim.fn.stdpath("data") .. "/lazy/reviewr.nvim\n")' +qa)
+plugin=$(nvim --headless -c 'lua io.stdout:write(vim.fn.stdpath("data") .. "/lazy/trex.nvim\n")' +qa)
 ln -s "$plugin/skills/reviewr-nvim" ~/.claude/skills/reviewr-nvim   # Claude Code
 ```
 
@@ -58,13 +58,13 @@ first time; it needs the `gh` CLI.
 Rex loads the module from the copy the user's Neovim plugin manager installed,
 so the two stay on one version. Find `rex/reviewr/init.lua` inside that copy
 (with lazy.nvim, `$plugin/rex/reviewr/init.lua` from step 2; with vim.pack,
-`<data>/nvim/site/pack/core/opt/reviewr.nvim/rex/reviewr/init.lua`) and add to
+`<data>/nvim/site/pack/core/opt/trex.nvim/rex/reviewr/init.lua`) and add to
 `~/.config/rex/init.lua`, after the user's other module loads, guarded:
 
 ```lua
 do
   local data_home = os.getenv("XDG_DATA_HOME") or os.getenv("HOME") .. "/.local/share"
-  local path = data_home .. "/nvim/lazy/reviewr.nvim/rex/reviewr/init.lua" -- the path you found
+  local path = data_home .. "/nvim/lazy/trex.nvim/rex/reviewr/init.lua" -- the path you found
   local ok, reviewr = pcall(dofile, path)
   if ok then reviewr.setup() end   -- or setup({ key = "ctrl+a>r" }) to pick another key
 end
@@ -78,7 +78,7 @@ the same way.
 
 Check the key is free first (`rex keymap`), then `rex config check` and
 `rex config reload`. `rex keymap` should list the key with source
-`reviewr.nvim/rex/reviewr/init.lua`. Tell the user that Rex needs
+`trex.nvim/rex/reviewr/init.lua`. Tell the user that Rex needs
 `rex config reload` after every plugin update, since it doesn't watch its
 files.
 
@@ -108,7 +108,16 @@ For cmd+r on macOS, add the line for the user's terminal from the README's
 (Ghostty: cmd+shift+,). Skip this when the user already binds cmd+r in that
 terminal; ask instead.
 
-## 5. Verify
+## 5. T3 Code (only if the user runs T3 Code)
+
+Ask which machines their T3 threads live on and set
+`t3 = { hosts = { "local", "<ssh host>" } }` in the plugin's `opts`. Then offer
+the button from the README's "A button in T3 Code".
+
+Check: `:ReviewrThreads` lists their threads. Don't test sending: it starts an
+agent.
+
+## 6. Verify
 
 From the plugin directory: `nvim --headless -u NONE -l tests/run.lua` ends with
 `0 failed`. Then open a review the way the skill describes, on any repository
